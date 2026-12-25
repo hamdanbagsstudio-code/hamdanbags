@@ -2,7 +2,6 @@
 
 import React from "react";
 import Image from "next/image";
-import Link from "next/link";
 
 export default function Footer() {
   return (
@@ -74,11 +73,6 @@ export default function Footer() {
                 <a href="#craftsmanship" className="hover:text-white">
                   2-Year Warranty
                 </a>
-              </li>
-              <li>
-                <Link href="/admin" className="hover:text-white text-blush-300">
-                  Atelier Admin Panel
-                </Link>
               </li>
             </ul>
           </div>
