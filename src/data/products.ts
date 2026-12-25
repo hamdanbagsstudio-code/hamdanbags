@@ -20,9 +20,11 @@ export interface BagProduct {
   price: number;
   originalPrice?: number;
   badge?: "Bestseller" | "New Arrival" | "Limited Edition";
-  rating: number;
-  reviewCount: number;
+  rating?: number;
+  reviewCount?: number;
   image: string;
+  /** Gallery photos for the product page, main photo first. */
+  images?: string[];
   description: string;
   dimensions: string;
   material: string;
@@ -50,9 +52,8 @@ export const PRODUCTS: BagProduct[] = [
     price: 12490,
     originalPrice: 14500,
     badge: "Bestseller",
-    rating: 4.9,
-    reviewCount: 128,
-    image: "/images/tote-blush.jpg",
+    image: "/images/tote-blush.webp",
+    images: ["/images/tote-blush.webp", "/images/tote-blush-detail.webp"],
     description:
       "Handcrafted from supple full-grain calfskin in our signature blush pink. Designed with a reinforced flat base, padded 14-inch laptop sleeve, and brushed rose-gold clasps for effortless desk-to-dinner poise.",
     dimensions: "34cm W × 26cm H × 14cm D",
@@ -73,9 +74,8 @@ export const PRODUCTS: BagProduct[] = [
     category: "Crossbody",
     price: 8990,
     badge: "New Arrival",
-    rating: 4.8,
-    reviewCount: 84,
-    image: "/images/crossbody-rose.jpg",
+    image: "/images/crossbody-rose.webp",
+    images: ["/images/crossbody-rose.webp", "/images/crossbody-rose-detail.webp"],
     description:
       "Pillow-soft diamond quilting meets a gleaming champagne-gold woven chain strap. Wear it doubled on the shoulder or elongated as a crossbody for hands-free elegance.",
     dimensions: "23cm W × 15cm H × 7.5cm D",
@@ -96,9 +96,8 @@ export const PRODUCTS: BagProduct[] = [
     category: "Clutches",
     price: 6790,
     badge: "Limited Edition",
-    rating: 5.0,
-    reviewCount: 52,
-    image: "/images/clutch-pearl.jpg",
+    image: "/images/clutch-pearl.webp",
+    images: ["/images/clutch-pearl.webp", "/images/clutch-pearl-detail.webp"],
     description:
       "Crafted for soirées and milestone celebrations. Features luminous blush silk-satin framed by tonal leather piping and an organic molten-gold clasp.",
     dimensions: "24cm W × 13cm H × 5.5cm D",
@@ -118,9 +117,8 @@ export const PRODUCTS: BagProduct[] = [
     category: "Backpacks",
     price: 9890,
     originalPrice: 11200,
-    rating: 4.9,
-    reviewCount: 67,
-    image: "/images/backpack-mauve.jpg",
+    image: "/images/backpack-mauve.webp",
+    images: ["/images/backpack-mauve.webp", "/images/backpack-mauve-detail.webp"],
     description:
       "Refined everyday utility without bulk. Scratch-resistant pebble-grain leather in soft mauve-pink, complete with adjustable padded straps and a quick-access front pocket.",
     dimensions: "25cm W × 30cm H × 12cm D",
@@ -140,9 +138,8 @@ export const PRODUCTS: BagProduct[] = [
     category: "Weekenders",
     price: 16990,
     badge: "Bestseller",
-    rating: 4.9,
-    reviewCount: 41,
-    image: "/images/weekender-cream.jpg",
+    image: "/images/weekender-cream.webp",
+    images: ["/images/weekender-cream.webp", "/images/weekender-cream-detail.webp"],
     description:
       "Elevate every getaway. Generously proportioned to fit three days of wardrobe essentials while sliding effortlessly into overhead cabins, finished with saddle-tan handles.",
     dimensions: "48cm W × 28cm H × 22cm D",
@@ -162,9 +159,8 @@ export const PRODUCTS: BagProduct[] = [
     category: "Crossbody",
     price: 11490,
     badge: "New Arrival",
-    rating: 4.9,
-    reviewCount: 39,
-    image: "/images/hero-bag.jpg",
+    image: "/images/hero-bag.webp",
+    images: ["/images/hero-bag.webp", "/images/hero-bag-detail.webp"],
     description:
       "Our campaign star. Architectural lines meet soft petal-pink leather and a signature horseshoe turn-lock. Includes a detachable crossbody strap for versatile styling.",
     dimensions: "27cm W × 20cm H × 11cm D",
@@ -177,6 +173,67 @@ export const PRODUCTS: BagProduct[] = [
     stockCount: 11,
   },
 ];
+
+export interface CategoryInfo {
+  slug: string;
+  name: BagProduct["category"];
+  blurb: string;
+  image: string;
+}
+
+export const CATEGORY_INFO: CategoryInfo[] = [
+  {
+    slug: "totes",
+    name: "Totes",
+    blurb: "Room for a laptop, a planner and everything else the day needs.",
+    image: "/images/tote-blush.webp",
+  },
+  {
+    slug: "crossbody",
+    name: "Crossbody",
+    blurb: "Hands-free bags that go from errands to dinner.",
+    image: "/images/crossbody-rose.webp",
+  },
+  {
+    slug: "clutches",
+    name: "Clutches",
+    blurb: "Small, polished bags for weddings, receptions and evenings out.",
+    image: "/images/clutch-pearl.webp",
+  },
+  {
+    slug: "backpacks",
+    name: "Backpacks",
+    blurb: "Light on the shoulders, with pockets where you want them.",
+    image: "/images/backpack-mauve.webp",
+  },
+  {
+    slug: "weekenders",
+    name: "Weekenders",
+    blurb: "Roomy travel bags for a few days away.",
+    image: "/images/weekender-cream.webp",
+  },
+];
+
+export function getProduct(slug: string): BagProduct | undefined {
+  return PRODUCTS.find((p) => p.slug === slug);
+}
+
+export function getCategory(slug: string): CategoryInfo | undefined {
+  return CATEGORY_INFO.find((c) => c.slug === slug);
+}
+
+export function categoryHref(name: BagProduct["category"]): string {
+  return `/shop/${name.toLowerCase()}`;
+}
+
+/** Same category first, then the rest of the range. */
+export function similarProducts(product: BagProduct, count = 3): BagProduct[] {
+  const others = PRODUCTS.filter((p) => p.id !== product.id);
+  return [
+    ...others.filter((p) => p.category === product.category),
+    ...others.filter((p) => p.category !== product.category),
+  ].slice(0, count);
+}
 
 export function formatINR(amount: number): string {
   return new Intl.NumberFormat("en-IN", {

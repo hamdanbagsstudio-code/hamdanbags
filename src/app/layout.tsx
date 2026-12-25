@@ -1,29 +1,27 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, Plus_Jakarta_Sans } from "next/font/google";
+import { Figtree, Jost } from "next/font/google";
 import "./globals.css";
 import { StoreProvider } from "@/context/StoreContext";
-import CartDrawer from "@/components/CartDrawer";
-import ProductModal from "@/components/ProductModal";
-import Toast from "@/components/Toast";
 
-const cormorant = Cormorant_Garamond({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-cormorant",
+const jost = Jost({
+  subsets: ["latin", "latin-ext"],
+  variable: "--font-jost",
   display: "swap",
 });
 
-const plusJakarta = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-plus-jakarta",
+const figtree = Figtree({
+  subsets: ["latin", "latin-ext"],
+  variable: "--font-figtree",
   display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "HAMDAN | Luxury Handbags & Leather Goods",
+  title: {
+    default: "Hamdan Bags Studio | Your bag, your story",
+    template: "%s | Hamdan Bags Studio",
+  },
   description:
-    "Discover Hamdan's curated collection of structured leather totes, quilted crossbodies, and evening clutches in luminous petal blush and warm ivory.",
+    "Totes, crossbody bags, clutches, backpacks and weekenders from Hamdan Bags Studio.",
 };
 
 export default function RootLayout({
@@ -32,17 +30,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      className={`${cormorant.variable} ${plusJakarta.variable}`}
-    >
-      <body className="min-h-screen flex flex-col bg-ivory-50 text-espresso-900">
-        <StoreProvider>
-          {children}
-          <CartDrawer />
-          <ProductModal />
-          <Toast />
-        </StoreProvider>
+    <html lang="en" className={`${jost.variable} ${figtree.variable}`}>
+      <body>
+        <StoreProvider>{children}</StoreProvider>
       </body>
     </html>
   );

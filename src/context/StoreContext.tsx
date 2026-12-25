@@ -1,7 +1,15 @@
 "use client";
 
-import React, { createContext, useContext, useState, useCallback } from "react";
-import { BagProduct, ColorOption } from "@/data/products";
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+import { BagProduct, ColorOption, PRODUCTS } from "@/data/products";
+import { getTotals, Totals } from "@/data/site";
 
 export interface CartItem {
   product: BagProduct;
@@ -10,78 +18,155 @@ export interface CartItem {
 }
 
 interface StoreContextValue {
+  /** False until the saved bag has been read from the browser. */
+  ready: boolean;
   cart: CartItem[];
   wishlist: string[];
   isCartOpen: boolean;
-  quickViewProduct: BagProduct | null;
   toastMessage: string | null;
   totalItems: number;
-  subtotal: number;
+  totals: Totals;
+  promoApplied: boolean;
+  setPromoApplied: (applied: boolean) => void;
   openCart: () => void;
   closeCart: () => void;
-  addToCart: (product: BagProduct, color?: ColorOption, qty?: number) => void;
+  addToCart: (
+    product: BagProduct,
+    color?: ColorOption,
+    qty?: number,
+    openDrawer?: boolean
+  ) => void;
   removeFromCart: (productId: string, colorName: string) => void;
   updateQuantity: (productId: string, colorName: string, delta: number) => void;
   clearCart: () => void;
   toggleWishlist: (productId: string, productName?: string) => void;
-  setQuickViewProduct: (product: BagProduct | null) => void;
   showToast: (message: string) => void;
+}
+
+const STORAGE_KEY = "hamdan-store";
+
+interface SavedStore {
+  cart: { id: string; color: string; qty: number }[];
+  wishlist: string[];
+  promo: boolean;
+}
+
+/** Only ids are saved, so prices always come from the current catalogue. */
+function readSaved(): SavedStore | null {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    const data = raw ? JSON.parse(raw) : null;
+    return data && Array.isArray(data.cart) && Array.isArray(data.wishlist)
+      ? data
+      : null;
+  } catch {
+    return null;
+  }
 }
 
 const StoreContext = createContext<StoreContextValue | undefined>(undefined);
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
+  const [ready, setReady] = useState(false);
   const [cart, setCart] = useState<CartItem[]>([]);
-  const [wishlist, setWishlist] = useState<string[]>(["hb-001"]);
+  const [wishlist, setWishlist] = useState<string[]>([]);
+  const [promoApplied, setPromoApplied] = useState(false);
   const [isCartOpen, setIsCartOpen] = useState(false);
-  const [quickViewProduct, setQuickViewProduct] = useState<BagProduct | null>(
-    null
-  );
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const toastTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
+    undefined
+  );
+
+  useEffect(() => {
+    const saved = readSaved();
+    if (saved) {
+      setCart(
+        saved.cart.flatMap(({ id, color, qty }) => {
+          const product = PRODUCTS.find((p) => p.id === id);
+          const selectedColor = product?.colors.find((c) => c.name === color);
+          const quantity = Math.min(
+            Math.floor(Number(qty)) || 0,
+            product?.stockCount ?? 0
+          );
+          return product && selectedColor && quantity > 0
+            ? [{ product, selectedColor, quantity }]
+            : [];
+        })
+      );
+      setWishlist(
+        saved.wishlist.filter((id) => PRODUCTS.some((p) => p.id === id))
+      );
+      setPromoApplied(saved.promo === true);
+    }
+    setReady(true);
+  }, []);
+
+  useEffect(() => {
+    if (!ready) return;
+    const data: SavedStore = {
+      cart: cart.map((i) => ({
+        id: i.product.id,
+        color: i.selectedColor.name,
+        qty: i.quantity,
+      })),
+      wishlist,
+      promo: promoApplied,
+    };
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    } catch {
+      // Private browsing can block storage. The bag still works for this visit.
+    }
+  }, [ready, cart, wishlist, promoApplied]);
 
   const showToast = useCallback((message: string) => {
+    clearTimeout(toastTimer.current);
     setToastMessage(message);
-    setTimeout(() => {
-      setToastMessage((prev) => (prev === message ? null : prev));
-    }, 2800);
+    toastTimer.current = setTimeout(() => setToastMessage(null), 2800);
   }, []);
 
   const openCart = useCallback(() => setIsCartOpen(true), []);
   const closeCart = useCallback(() => setIsCartOpen(false), []);
 
   const addToCart = useCallback(
-    (product: BagProduct, color?: ColorOption, qty = 1) => {
-      const chosenColor = color ?? product.colors[0];
+    (
+      product: BagProduct,
+      color: ColorOption = product.colors[0],
+      qty = 1,
+      openDrawer = true
+    ) => {
       setCart((prev) => {
-        const existingIndex = prev.findIndex(
-          (item) =>
-            item.product.id === product.id &&
-            item.selectedColor.name === chosenColor.name
-        );
-        if (existingIndex > -1) {
-          const updated = [...prev];
-          updated[existingIndex] = {
-            ...updated[existingIndex],
-            quantity: updated[existingIndex].quantity + qty,
-          };
-          return updated;
+        const isSame = (i: CartItem) =>
+          i.product.id === product.id && i.selectedColor.name === color.name;
+        if (prev.some(isSame)) {
+          return prev.map((i) =>
+            isSame(i)
+              ? {
+                  ...i,
+                  quantity: Math.min(i.quantity + qty, product.stockCount),
+                }
+              : i
+          );
         }
-        return [...prev, { product, selectedColor: chosenColor, quantity: qty }];
+        return [
+          ...prev,
+          {
+            product,
+            selectedColor: color,
+            quantity: Math.min(qty, product.stockCount),
+          },
+        ];
       });
-      showToast(`Added ${product.name} to your bag`);
-      setIsCartOpen(true);
+      if (openDrawer) setIsCartOpen(true);
     },
-    [showToast]
+    []
   );
 
   const removeFromCart = useCallback((productId: string, colorName: string) => {
     setCart((prev) =>
       prev.filter(
-        (item) =>
-          !(
-            item.product.id === productId &&
-            item.selectedColor.name === colorName
-          )
+        (i) =>
+          !(i.product.id === productId && i.selectedColor.name === colorName)
       )
     );
   }, []);
@@ -89,62 +174,54 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const updateQuantity = useCallback(
     (productId: string, colorName: string, delta: number) => {
       setCart((prev) =>
-        prev
-          .map((item) => {
-            if (
-              item.product.id === productId &&
-              item.selectedColor.name === colorName
-            ) {
-              const nextQty = item.quantity + delta;
-              return nextQty > 0 ? { ...item, quantity: nextQty } : null;
-            }
-            return item;
-          })
-          .filter(Boolean) as CartItem[]
+        prev.flatMap((i) => {
+          if (i.product.id !== productId || i.selectedColor.name !== colorName)
+            return [i];
+          const quantity = Math.min(i.quantity + delta, i.product.stockCount);
+          return quantity > 0 ? [{ ...i, quantity }] : [];
+        })
       );
     },
     []
   );
 
-  const clearCart = useCallback(() => setCart([]), []);
+  const clearCart = useCallback(() => {
+    setCart([]);
+    setPromoApplied(false);
+  }, []);
 
   const toggleWishlist = useCallback(
-    (productId: string, productName?: string) => {
-      setWishlist((prev) => {
-        const exists = prev.includes(productId);
-        if (exists) {
-          showToast(
-            productName
-              ? `Removed ${productName} from wishlist`
-              : "Removed from wishlist"
-          );
-          return prev.filter((id) => id !== productId);
-        }
-        showToast(
-          productName ? `Saved ${productName} to wishlist` : "Saved to wishlist"
-        );
-        return [...prev, productId];
-      });
+    (productId: string, productName = "This bag") => {
+      const saved = wishlist.includes(productId);
+      setWishlist(
+        saved
+          ? wishlist.filter((id) => id !== productId)
+          : [...wishlist, productId]
+      );
+      showToast(
+        saved
+          ? `${productName} removed from your wishlist`
+          : `${productName} saved to your wishlist`
+      );
     },
-    [showToast]
+    [wishlist, showToast]
   );
 
-  const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
-  const subtotal = cart.reduce(
-    (sum, item) => sum + item.product.price * item.quantity,
-    0
-  );
+  const totalItems = cart.reduce((sum, i) => sum + i.quantity, 0);
+  const subtotal = cart.reduce((sum, i) => sum + i.product.price * i.quantity, 0);
 
   return (
     <StoreContext.Provider
       value={{
+        ready,
         cart,
         wishlist,
         isCartOpen,
-        quickViewProduct,
         toastMessage,
         totalItems,
-        subtotal,
+        totals: getTotals(subtotal, promoApplied),
+        promoApplied,
+        setPromoApplied,
         openCart,
         closeCart,
         addToCart,
@@ -152,7 +229,6 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         updateQuantity,
         clearCart,
         toggleWishlist,
-        setQuickViewProduct,
         showToast,
       }}
     >
