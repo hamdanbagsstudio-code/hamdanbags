@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import {
   Search,
@@ -81,14 +82,17 @@ export default function Navbar({
             </a>
           </div>
 
-          {/* Center Brand Wordmark */}
-          <Link href="/" className="flex flex-col items-center group">
-            <span className="font-serif text-2xl sm:text-3xl tracking-[0.22em] font-semibold text-espresso-900 group-hover:text-blush-600 transition-colors">
-              HAMDAN
-            </span>
-            <span className="text-[10px] tracking-[0.35em] uppercase text-blush-500 -mt-1">
-              Maison de Sacs
-            </span>
+          {/* Center Brand Logo */}
+          <Link href="/" className="shrink-0">
+            <Image
+              src="/images/logo-mark.png"
+              alt="Hamdan Bags Studio"
+              width={600}
+              height={349}
+              priority
+              unoptimized
+              className="h-14 sm:h-16 w-auto"
+            />
           </Link>
 
           {/* Right Actions */}

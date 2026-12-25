@@ -100,8 +100,17 @@ export default function AdminPage() {
               <span>Storefront</span>
             </Link>
             <span className="text-blush-300">|</span>
-            <h1 className="font-serif text-xl sm:text-2xl font-semibold tracking-wide">
-              HAMDAN <span className="text-blush-600 font-normal">Atelier Admin</span>
+            <h1 className="flex items-center gap-3 font-serif text-xl sm:text-2xl tracking-wide">
+              <Image
+                src="/images/logo-mark.png"
+                alt="Hamdan Bags Studio"
+                width={600}
+                height={349}
+                priority
+                unoptimized
+                className="h-12 w-auto"
+              />
+              <span className="sr-only sm:not-sr-only text-blush-600">Atelier Admin</span>
             </h1>
           </div>
 

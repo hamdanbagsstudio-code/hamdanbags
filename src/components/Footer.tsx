@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Image from "next/image";
 import Link from "next/link";
 
 export default function Footer() {
@@ -10,13 +11,15 @@ export default function Footer() {
         {/* Footer Columns */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8 pb-12 border-b border-ivory-100/10 text-sm">
           <div className="col-span-2 md:col-span-1 space-y-3">
-            <div>
-              <span className="font-serif text-2xl tracking-[0.2em] font-semibold text-ivory-50">
-                HAMDAN
-              </span>
-              <p className="text-[10px] tracking-[0.3em] uppercase text-blush-300">
-                Maison de Sacs
-              </p>
+            <div className="inline-block bg-ivory-50 rounded-2xl p-4">
+              <Image
+                src="/images/logo.png"
+                alt="Hamdan Bags Studio – Your Bag, Your Story"
+                width={800}
+                height={574}
+                unoptimized
+                className="w-40 h-auto"
+              />
             </div>
             <p className="text-xs text-blush-200/75 leading-relaxed max-w-xs">
               Modern leather goods crafted in luminous blush pink and warm
