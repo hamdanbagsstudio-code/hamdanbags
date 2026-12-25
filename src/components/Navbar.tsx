@@ -9,7 +9,6 @@ import {
   Menu,
   X,
   Sparkles,
-  LayoutDashboard,
 } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
 
@@ -132,15 +131,6 @@ export default function Navbar({
               </div>
             )}
 
-            <Link
-              href="/admin"
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-blush-100 text-espresso-900 hover:bg-blush-200 transition-colors"
-              title="Open Admin Studio"
-            >
-              <LayoutDashboard className="w-3.5 h-3.5 text-blush-600" />
-              <span>Admin</span>
-            </Link>
-
             <a
               href="#collection"
               className="relative p-2 rounded-full text-espresso-700 hover:bg-blush-100 hover:text-espresso-900 transition-colors"
@@ -195,14 +185,6 @@ export default function Navbar({
             >
               Our Atelier
             </a>
-            <Link
-              href="/admin"
-              onClick={() => setMobileMenuOpen(false)}
-              className="inline-flex items-center gap-2 text-sm font-medium text-blush-600 py-1.5"
-            >
-              <LayoutDashboard className="w-4 h-4" />
-              Admin Panel Preview
-            </Link>
           </div>
         )}
       </nav>
