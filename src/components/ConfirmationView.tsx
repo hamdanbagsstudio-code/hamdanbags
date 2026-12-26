@@ -34,7 +34,7 @@ export default function ConfirmationView() {
 
   return (
     <>
-      <div className="bg-brand-600 text-white">
+      <div className="bg-brand-200">
         <div className="wrap py-12 sm:py-16">
           <h1 className="title-lg">
             {PAYMENTS_LIVE

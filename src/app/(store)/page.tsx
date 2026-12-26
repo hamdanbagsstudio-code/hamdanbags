@@ -16,11 +16,11 @@ export default function HomePage() {
   return (
     <>
       {/* Main banner */}
-      <section className="bg-brand-600 text-white overflow-hidden">
+      <section className="bg-brand-500 text-white overflow-hidden">
         <div className="wrap py-10 sm:py-14 lg:py-16 grid lg:grid-cols-[1fr_1.15fr] items-center gap-10 lg:gap-14">
           <div>
             <h1 className="title-xl">Your bag, your story</h1>
-            <p className="mt-5 text-lg sm:text-xl max-w-md">
+            <p className="mt-5 text-2xl leading-snug max-w-lg">
               Totes for the office, clutches for the wedding, weekenders for the
               road. Find the one that goes where you go.
             </p>
@@ -142,7 +142,7 @@ export default function HomePage() {
       </section>
 
       {/* Brand story */}
-      <section className="bg-brand-600 text-white">
+      <section className="bg-brand-200">
         <div className="grid lg:grid-cols-2">
           <div className="relative aspect-[4/3] lg:aspect-auto lg:min-h-[34rem]">
             <Image
@@ -162,7 +162,7 @@ export default function HomePage() {
               We choose shapes that hold what you need and still look right in
               the photographs years later.
             </p>
-            <Link href="/about" className="btn btn-white mt-8">
+            <Link href="/about" className="btn mt-8">
               Read our story
             </Link>
           </div>

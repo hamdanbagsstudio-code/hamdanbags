@@ -75,13 +75,13 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className="bg-brand-600 text-white">
+      <section className="bg-brand-200">
         <div className="wrap section">
           <h2 className="title-lg mb-8 sm:mb-10">How to choose yours</h2>
           <div className="grid md:grid-cols-3 gap-8 md:gap-6 lg:gap-10">
             {OCCASIONS.map((o) => (
               <div key={o.title}>
-                <div className="relative aspect-[4/3] bag-shape bg-brand-700">
+                <div className="relative aspect-[4/3] bag-shape bg-brand-100">
                   <Image
                     src={o.image}
                     alt=""

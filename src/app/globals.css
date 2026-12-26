@@ -2,12 +2,13 @@
 
 @theme {
   /* Storefront: pink and white, taken from the logo */
-  --color-brand-50: #fef4f9;
-  --color-brand-100: #fce4f1;
-  --color-brand-200: #f5c4df;
+  --color-brand-50: #fff6fb;
+  --color-brand-100: #fdeaf4;
+  --color-brand-200: #f8cfe5;
   --color-brand-500: #cf4e9e;
-  --color-brand-600: #b52f85;
-  --color-brand-700: #8e1f66;
+  /* 600 and 700 are for buttons, links and small text, so they stay darker */
+  --color-brand-600: #c23c91;
+  --color-brand-700: #a32a79;
   --color-ink: #2a0f20;
   --color-ink-soft: #6b4a5e;
 

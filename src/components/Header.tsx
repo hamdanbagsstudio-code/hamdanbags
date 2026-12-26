@@ -55,7 +55,7 @@ export default function Header() {
 
   return (
     <>
-      <p className="bg-brand-600 text-white text-sm text-center px-4 py-2">
+      <p className="bg-brand-100 text-ink text-sm text-center px-4 py-2">
         Free shipping on orders over {formatINR(FREE_SHIPPING_FROM)}.{" "}
         <span className="inline-block">
           Use <strong>{PROMO.code}</strong> for {PROMO.percent}% off.
