@@ -73,7 +73,7 @@ export default function Header() {
             <Menu className="w-6 h-6" />
           </button>
 
-          <Link href="/" className="block">
+          <Link href="/" className="block shrink-0">
             <Image
               src="/images/logo-mark.png"
               alt="Hamdan Bags Studio home"
@@ -81,13 +81,13 @@ export default function Header() {
               height={349}
               priority
               unoptimized
-              className="h-14 lg:h-16 w-auto"
+              className="h-14 lg:h-16 w-auto max-w-none"
             />
           </Link>
 
           <nav
             aria-label="Main"
-            className="hidden lg:flex items-center justify-center gap-6 xl:gap-8 font-medium"
+            className="hidden lg:flex items-center justify-center gap-4 xl:gap-8 font-medium whitespace-nowrap"
           >
             {SHOP_LINKS.map((l) => (
               <Link
