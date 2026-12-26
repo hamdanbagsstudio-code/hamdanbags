@@ -16,7 +16,7 @@ export default function HomePage() {
   return (
     <>
       {/* Main banner */}
-      <section className="bg-brand-500 text-white overflow-hidden">
+      <section className="bg-brand-300 overflow-hidden">
         <div className="wrap py-10 sm:py-14 lg:py-16 grid lg:grid-cols-[1fr_1.15fr] items-center gap-10 lg:gap-14">
           <div>
             <h1 className="title-xl">Your bag, your story</h1>
@@ -30,7 +30,7 @@ export default function HomePage() {
               </Link>
               <Link
                 href="/about"
-                className="btn shadow-[inset_0_0_0_1.5px_#fff]"
+                className="btn shadow-[inset_0_0_0_1.5px_var(--color-ink)]"
               >
                 About the studio
               </Link>
@@ -162,7 +162,7 @@ export default function HomePage() {
               We choose shapes that hold what you need and still look right in
               the photographs years later.
             </p>
-            <Link href="/about" className="btn mt-8">
+            <Link href="/about" className="btn btn-white mt-8">
               Read our story
             </Link>
           </div>

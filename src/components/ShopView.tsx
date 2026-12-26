@@ -36,7 +36,7 @@ export default function ShopView({
   const chip = (active: boolean) =>
     `inline-flex items-center min-h-11 px-4 rounded-full font-medium whitespace-nowrap transition-colors ${
       active
-        ? "bg-brand-600 text-white"
+        ? "bg-brand-300 text-ink shadow-[inset_0_0_0_1.5px_var(--color-brand-500)]"
         : "bg-brand-100 text-ink hover:bg-brand-200"
     }`;
 

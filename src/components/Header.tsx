@@ -21,7 +21,7 @@ const INFO_LINKS = [
 function CountBadge({ count }: { count: number }) {
   if (count === 0) return null;
   return (
-    <span className="absolute top-0.5 right-0 min-w-5 h-5 px-1 rounded-full bg-brand-600 text-white text-xs font-semibold grid place-items-center">
+    <span className="absolute top-0.5 right-0 min-w-5 h-5 px-1 rounded-full bg-brand-300 text-ink text-xs font-semibold grid place-items-center">
       {count}
     </span>
   );

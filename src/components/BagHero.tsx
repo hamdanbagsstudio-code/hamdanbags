@@ -21,11 +21,11 @@ export default function BagHero({ src, alt }: { src: string; alt: string }) {
       <g fill="none" strokeLinecap="round">
         <path
           d="M215 205C215 80 275 10 382 10S550 80 550 205"
-          stroke="var(--color-brand-500)"
+          stroke="var(--color-brand-300)"
           strokeWidth="38"
         />
-        <circle cx="215" cy="205" r="31" fill="var(--color-brand-500)" />
-        <circle cx="550" cy="205" r="31" fill="var(--color-brand-500)" />
+        <circle cx="215" cy="205" r="31" fill="var(--color-brand-300)" />
+        <circle cx="550" cy="205" r="31" fill="var(--color-brand-300)" />
         <path
           d="M215 200C215 80 275 10 382 10S550 80 550 200"
           stroke="#fff"
