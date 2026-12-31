@@ -1,19 +1,14 @@
 "use client";
 
-export interface ImageLoaderProps {
+import { photoUrl } from "@/lib/photo";
+
+/** Used by every next/image. The widths it is given are set in next.config.ts. */
+export default function imageLoader({
+  src,
+  width,
+}: {
   src: string;
   width: number;
-  quality?: number;
-}
-
-/**
- * Custom image loader that bypasses Vercel's image optimizer.
- * Supports local /images/* assets and Cloudinary transformation URLs.
- */
-export default function customImageLoader({ src, width, quality }: ImageLoaderProps): string {
-  if (src.startsWith("https://res.cloudinary.com/")) {
-    const q = quality ?? 80;
-    return src.replace("/upload/", `/upload/f_auto,q_${q},w_${width}/`);
-  }
-  return src;
+}): string {
+  return photoUrl(src, width);
 }

@@ -1,7 +1,12 @@
 import React from "react";
-import { BagProduct, formatINR } from "@/data/products";
+import { formatINR } from "@/lib/format";
+import type { BagProduct } from "@/lib/types";
 
-export default function Price({ product }: { product: BagProduct }) {
+export default function Price({
+  product,
+}: {
+  product: Pick<BagProduct, "price" | "originalPrice">;
+}) {
   return (
     <span className="whitespace-nowrap">
       <span className="font-semibold">{formatINR(product.price)}</span>

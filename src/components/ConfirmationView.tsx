@@ -4,16 +4,17 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import EmptyState from "@/components/EmptyState";
 import { TotalsList } from "@/components/OrderSummary";
-import { ORDER_KEY, OrderPreview, PAYMENTS_LIVE } from "@/data/checkout";
-import { formatINR } from "@/data/products";
+import { formatINR } from "@/lib/format";
+import { ORDER_KEY, OrderReceipt } from "@/lib/receipt";
 
 export default function ConfirmationView() {
-  const [order, setOrder] = useState<OrderPreview | null | undefined>();
+  const [order, setOrder] = useState<OrderReceipt | null | undefined>();
 
   useEffect(() => {
     try {
       const raw = sessionStorage.getItem(ORDER_KEY);
-      setOrder(raw ? (JSON.parse(raw) as OrderPreview) : null);
+      const saved = raw ? (JSON.parse(raw) as OrderReceipt) : null;
+      setOrder(saved?.number ? saved : null);
     } catch {
       setOrder(null);
     }
@@ -36,15 +37,11 @@ export default function ConfirmationView() {
     <>
       <div className="bg-brand-200">
         <div className="wrap py-12 sm:py-16">
-          <h1 className="title-lg">
-            {PAYMENTS_LIVE
-              ? `Thank you, ${order.firstName}`
-              : `That's the whole checkout, ${order.firstName}`}
-          </h1>
+          <h1 className="title-lg">Thank you, {order.firstName}</h1>
           <p className="mt-3 text-lg max-w-2xl">
-            {PAYMENTS_LIVE
-              ? `Your order is confirmed. We've sent the details to ${order.email}.`
-              : "Online payment isn't open yet, so no payment was taken and no order was placed. This is how your order would look."}
+            Your order number is <strong>{order.number}</strong>. Online payment
+            isn&apos;t open yet, so it is saved as unpaid. Nothing was charged,
+            and nothing will be sent.
           </p>
         </div>
       </div>
@@ -84,7 +81,7 @@ export default function ConfirmationView() {
           aria-label="Order total"
           className="bg-brand-50 bag-shape p-6 sm:p-8 space-y-6"
         >
-          <TotalsList totals={order.totals} />
+          <TotalsList totals={order.totals} promo={order.promo} />
           <Link href="/shop" className="btn w-full">
             Back to the shop
           </Link>

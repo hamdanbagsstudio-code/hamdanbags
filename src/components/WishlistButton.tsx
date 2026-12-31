@@ -3,13 +3,13 @@
 import React from "react";
 import { Heart } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
-import { BagProduct } from "@/data/products";
+import type { ProductSummary } from "@/lib/types";
 
 export default function WishlistButton({
   product,
   className = "",
 }: {
-  product: BagProduct;
+  product: ProductSummary;
   className?: string;
 }) {
   const { wishlist, toggleWishlist } = useStore();
@@ -17,7 +17,7 @@ export default function WishlistButton({
   return (
     <button
       type="button"
-      onClick={() => toggleWishlist(product.id, product.name)}
+      onClick={() => toggleWishlist(product)}
       aria-pressed={saved}
       aria-label={`Save ${product.name} to wishlist`}
       className={`icon-btn ${className}`}

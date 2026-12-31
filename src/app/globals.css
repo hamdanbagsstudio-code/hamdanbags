@@ -15,22 +15,7 @@
   --color-ink: #2a0f20;
   --color-ink-soft: #6b4a5e;
 
-  /* Admin page only */
-  --color-blush-50: #fff8fa;
-  --color-blush-100: #fcebf1;
-  --color-blush-200: #fad6e2;
-  --color-blush-300: #f4b6cb;
-  --color-blush-400: #e78ca9;
-  --color-blush-500: #c86d8a;
-  --color-blush-600: #a8506d;
-  --color-espresso-900: #261b1e;
-  --color-espresso-700: #4c3b40;
-  --color-espresso-500: #786369;
-  --color-ivory-50: #fffdfb;
-  --color-ivory-100: #f9f3ef;
-
   --font-display: var(--font-jost), "Century Gothic", sans-serif;
-  --font-serif: var(--font-jost), "Century Gothic", sans-serif;
   --font-sans: var(--font-figtree), system-ui, sans-serif;
 
   /* Square top, rounded bottom: the shape of the bag in the logo */
@@ -133,7 +118,9 @@
     text-align: center;
     background: var(--color-brand-300);
     color: var(--color-ink);
-    transition: background-color 0.2s, color 0.2s;
+    transition:
+      background-color 0.2s,
+      color 0.2s;
   }
 
   .btn:hover {

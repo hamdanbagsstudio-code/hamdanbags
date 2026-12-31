@@ -2,19 +2,24 @@
 
 import React, { useState } from "react";
 import { useStore } from "@/context/StoreContext";
-import { formatINR } from "@/data/products";
-import { PROMO, Totals } from "@/data/site";
+import { formatINR } from "@/lib/format";
+import type { Totals } from "@/lib/totals";
+import type { Promo } from "@/lib/types";
 
-export function TotalsList({ totals }: { totals: Totals }) {
+export function TotalsList({
+  totals,
+  promo,
+}: {
+  totals: Totals;
+  promo?: Pick<Promo, "code" | "percent"> | null;
+}) {
   return (
     <dl className="grid grid-cols-[1fr_auto] gap-y-2">
       <dt>Subtotal</dt>
       <dd className="text-right">{formatINR(totals.subtotal)}</dd>
       {totals.discount > 0 && (
         <>
-          <dt>
-            Discount ({PROMO.code}, {PROMO.percent}% off)
-          </dt>
+          <dt>Discount{promo && ` (${promo.code}, ${promo.percent}% off)`}</dt>
           <dd className="text-right text-brand-700">
             −{formatINR(totals.discount)}
           </dd>
@@ -35,20 +40,20 @@ export function TotalsList({ totals }: { totals: Totals }) {
 }
 
 export function PromoForm() {
-  const { promoApplied, setPromoApplied } = useStore();
+  const { promo, applyPromo, removePromo, totals } = useStore();
   const [error, setError] = useState("");
+  const [checking, setChecking] = useState(false);
 
-  if (promoApplied) {
+  if (promo) {
     return (
       <p className="flex items-center justify-between gap-3">
         <span>
-          <strong>{PROMO.code}</strong> applied
+          <strong>{promo.code}</strong>{" "}
+          {totals.subtotal < promo.minOrder
+            ? `starts at ${formatINR(promo.minOrder)}`
+            : "applied"}
         </span>
-        <button
-          type="button"
-          onClick={() => setPromoApplied(false)}
-          className="link py-2"
-        >
+        <button type="button" onClick={removePromo} className="link py-2">
           Remove code
         </button>
       </p>
@@ -57,15 +62,12 @@ export function PromoForm() {
 
   return (
     <form
-      onSubmit={(e) => {
+      onSubmit={async (e) => {
         e.preventDefault();
         const code = String(new FormData(e.currentTarget).get("promo") ?? "");
-        if (code.trim().toUpperCase() === PROMO.code) {
-          setError("");
-          setPromoApplied(true);
-        } else {
-          setError("That code isn't valid. Check the spelling and try again.");
-        }
+        setChecking(true);
+        setError((await applyPromo(code)) ?? "");
+        setChecking(false);
       }}
     >
       <label htmlFor="promo" className="block font-medium mb-1.5">
@@ -76,11 +78,13 @@ export function PromoForm() {
           id="promo"
           name="promo"
           autoComplete="off"
+          maxLength={40}
+          required
           autoCapitalize="characters"
           aria-describedby="promo-error"
           className="field"
         />
-        <button type="submit" className="btn btn-line">
+        <button type="submit" disabled={checking} className="btn btn-line">
           Apply
         </button>
       </div>

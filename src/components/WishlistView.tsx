@@ -4,17 +4,15 @@ import React from "react";
 import EmptyState from "@/components/EmptyState";
 import ProductGrid from "@/components/ProductGrid";
 import { useStore } from "@/context/StoreContext";
-import { PRODUCTS } from "@/data/products";
 
 export default function WishlistView() {
-  const { ready, wishlist } = useStore();
-  const saved = PRODUCTS.filter((p) => wishlist.includes(p.id));
+  const { ready, savedBags } = useStore();
 
   return (
     <div className="wrap py-10 sm:py-14 min-h-96">
       {ready &&
-        (saved.length > 0 ? (
-          <ProductGrid products={saved} />
+        (savedBags.length > 0 ? (
+          <ProductGrid products={savedBags} />
         ) : (
           <EmptyState
             title="Nothing saved yet"

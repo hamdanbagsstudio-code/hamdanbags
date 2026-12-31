@@ -6,13 +6,11 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Heart, Menu, Search, ShoppingBag, X } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
-import { CATEGORY_INFO, formatINR } from "@/data/products";
-import { FREE_SHIPPING_FROM, PROMO } from "@/data/site";
+import { formatINR } from "@/lib/format";
+import type { Promo } from "@/lib/types";
 
-const SHOP_LINKS = [
-  { href: "/shop", label: "All bags" },
-  ...CATEGORY_INFO.map((c) => ({ href: `/shop/${c.slug}`, label: c.name })),
-];
+/** The bar only has room for a few; the menu and footer list them all. */
+const MAX_IN_BAR = 6;
 const INFO_LINKS = [
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
@@ -27,8 +25,23 @@ function CountBadge({ count }: { count: number }) {
   );
 }
 
-export default function Header() {
-  const { totalItems, wishlist, openCart } = useStore();
+export default function Header({
+  name,
+  categories,
+  offer,
+}: {
+  name: string;
+  categories: { slug: string; name: string }[];
+  offer?: Promo;
+}) {
+  const { ready, totalItems, wishlist, openCart, shipping } = useStore();
+  const shopLinks = [
+    { href: "/shop", label: "All bags" },
+    ...categories.map((c) => ({ href: `/shop/${c.slug}`, label: c.name })),
+  ];
+  // Pages are built ahead of time, so the end date is checked in the browser.
+  const offerOpen =
+    offer && !(ready && offer.endsAt && Date.parse(offer.endsAt) <= Date.now());
   const pathname = usePathname();
   const router = useRouter();
   const [searchOpen, setSearchOpen] = useState(false);
@@ -55,20 +68,32 @@ export default function Header() {
 
   return (
     <>
-      <p className="bg-brand-100 text-ink text-sm text-center px-4 py-2">
-        Free shipping on orders over {formatINR(FREE_SHIPPING_FROM)}.{" "}
-        <span className="inline-block">
-          Use <strong>{PROMO.code}</strong> for {PROMO.percent}% off.
-        </span>
-      </p>
+      {(shipping.freeShippingFrom !== null || offerOpen) && (
+        <p className="bg-brand-100 text-ink text-sm text-center px-4 py-2">
+          {shipping.freeShippingFrom !== null && (
+            <>
+              Free shipping on orders of {formatINR(shipping.freeShippingFrom)}{" "}
+              or more.{" "}
+            </>
+          )}
+          {offerOpen && (
+            <span className="inline-block">
+              Use <strong>{offer.code}</strong> for {offer.percent}% off
+              {offer.minOrder > 0 &&
+                ` orders over ${formatINR(offer.minOrder)}`}
+              .
+            </span>
+          )}
+        </p>
+      )}
 
       <header className="sticky top-0 z-40 bg-white border-b border-brand-100">
-        <div className="wrap h-20 grid grid-cols-[1fr_auto_1fr] lg:grid-cols-[auto_1fr_auto] items-center gap-4 lg:gap-8">
+        <div className="wrap h-20 grid grid-cols-[1fr_auto_1fr] xl:grid-cols-[auto_1fr_auto] items-center gap-4 xl:gap-8">
           <button
             type="button"
             onClick={() => menuRef.current?.showModal()}
             aria-label="Open menu"
-            className="icon-btn -ml-2.5 lg:hidden"
+            className="icon-btn -ml-2.5 xl:hidden"
           >
             <Menu className="w-6 h-6" />
           </button>
@@ -76,7 +101,7 @@ export default function Header() {
           <Link href="/" className="block shrink-0">
             <Image
               src="/images/logo-mark.png"
-              alt="Hamdan Bags Studio home"
+              alt={`${name} home`}
               width={600}
               height={349}
               priority
@@ -87,9 +112,9 @@ export default function Header() {
 
           <nav
             aria-label="Main"
-            className="hidden lg:flex items-center justify-center gap-4 xl:gap-8 font-medium whitespace-nowrap"
+            className="hidden xl:flex items-center justify-center gap-5 2xl:gap-7 font-medium whitespace-nowrap"
           >
-            {SHOP_LINKS.map((l) => (
+            {shopLinks.slice(0, MAX_IN_BAR + 1).map((l) => (
               <Link
                 key={l.href}
                 href={l.href}
@@ -198,7 +223,7 @@ export default function Header() {
             </button>
           </div>
           <nav aria-label="Menu" className="flex flex-col">
-            {SHOP_LINKS.map((l) => (
+            {shopLinks.map((l) => (
               <Link
                 key={l.href}
                 href={l.href}

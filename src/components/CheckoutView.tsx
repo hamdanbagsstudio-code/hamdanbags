@@ -1,37 +1,77 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
+import { placeOrder } from "@/app/(store)/actions";
 import EmptyState from "@/components/EmptyState";
 import Field from "@/components/Field";
 import { PromoForm, TotalsList } from "@/components/OrderSummary";
 import { useStore } from "@/context/StoreContext";
-import {
-  ORDER_KEY,
-  OrderPreview,
-  PAYMENTS_LIVE,
-  STATES,
-} from "@/data/checkout";
-import { formatINR } from "@/data/products";
+import { formatINR } from "@/lib/format";
+import { ORDER_KEY, OrderReceipt } from "@/lib/receipt";
+import { STATES } from "@/lib/states";
 
 export default function CheckoutView() {
-  const { ready, cart, totals, clearCart } = useStore();
+  const { ready, cart, totals, promo, clearCart, refreshCart } = useStore();
   const router = useRouter();
-  const [submitting, setSubmitting] = useState(false);
+  const [status, setStatus] = useState<"editing" | "saving" | "done">(
+    "editing",
+  );
+  const [error, setError] = useState("");
+  // The same id for every try, so a repeated click cannot order twice.
+  const requestId = useRef("");
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = new FormData(e.currentTarget);
     const value = (name: string) => String(form.get(name) ?? "").trim();
-    const order: OrderPreview = {
-      firstName: value("firstName"),
+    const details = {
       email: value("email"),
+      phone: value("phone"),
+      firstName: value("firstName"),
+      lastName: value("lastName"),
+      address1: value("address1"),
+      address2: value("address2"),
+      city: value("city"),
+      pin: value("pin"),
+      state: value("state"),
+    };
+    requestId.current ||= crypto.randomUUID();
+    setStatus("saving");
+    setError("");
+
+    const result = await placeOrder({
+      ...details,
+      requestId: requestId.current,
+      items: cart.map((i) => ({
+        id: i.product.id,
+        color: i.selectedColor.name,
+        qty: i.quantity,
+      })),
+      promo: totals.discount > 0 && promo ? promo.code : null,
+      expectedTotal: totals.total,
+    }).catch(() => ({
+      error: "We couldn't reach the shop. Check your connection and try again.",
+      stale: false,
+    }));
+
+    if ("error" in result) {
+      if (result.stale) await refreshCart();
+      setError(result.error);
+      setStatus("editing");
+      return;
+    }
+
+    const { number, ...paid } = result.order;
+    const receipt: OrderReceipt = {
+      number,
+      firstName: details.firstName,
       address: [
-        `${value("firstName")} ${value("lastName")}`,
-        value("address1"),
-        value("address2"),
-        `${value("city")}, ${value("state")} ${value("pin")}`,
+        `${details.firstName} ${details.lastName}`,
+        details.address1,
+        details.address2,
+        `${details.city}, ${details.state} ${details.pin}`,
       ].filter(Boolean),
       items: cart.map((i) => ({
         name: i.product.name,
@@ -39,20 +79,21 @@ export default function CheckoutView() {
         quantity: i.quantity,
         amount: i.product.price * i.quantity,
       })),
-      totals,
+      totals: paid,
+      promo: promo && { code: promo.code, percent: promo.percent },
     };
     try {
-      sessionStorage.setItem(ORDER_KEY, JSON.stringify(order));
+      sessionStorage.setItem(ORDER_KEY, JSON.stringify(receipt));
     } catch {
       // The summary page explains what happened if nothing was saved.
     }
-    setSubmitting(true);
-    // Razorpay checkout opens here once PAYMENTS_LIVE is switched on.
+    setStatus("done");
+    // Razorpay opens here once it is connected.
     router.push("/checkout/confirmation");
     clearCart();
   };
 
-  if (!ready || submitting) return <div className="min-h-96" />;
+  if (!ready || status === "done") return <div className="min-h-96" />;
 
   if (cart.length === 0) {
     return (
@@ -68,18 +109,18 @@ export default function CheckoutView() {
   return (
     <div className="wrap py-8 sm:py-12 grid lg:grid-cols-[1.4fr_1fr] gap-10 lg:gap-14 items-start">
       <form id="checkout-form" onSubmit={handleSubmit} className="space-y-10">
-        {!PAYMENTS_LIVE && (
-          <p className="bg-brand-100 rounded-b-2xl px-5 py-4">
-            <strong>Online payment isn&apos;t open yet.</strong> You can try the
-            checkout, but no payment is taken and no order is placed.
-          </p>
-        )}
+        <p className="bg-brand-100 rounded-b-2xl px-5 py-4">
+          <strong>Online payment isn&apos;t open yet.</strong> You can try the
+          checkout. Your order is saved as unpaid, and nothing is charged or
+          sent.
+        </p>
 
         <fieldset>
           <legend className="title-md font-display mb-4">Contact</legend>
           <div className="grid sm:grid-cols-2 gap-4">
             <Field
               name="email"
+              maxLength={200}
               label="Email"
               type="email"
               autoComplete="email"
@@ -107,18 +148,21 @@ export default function CheckoutView() {
           <div className="grid sm:grid-cols-2 gap-4">
             <Field
               name="firstName"
+              maxLength={60}
               label="First name"
               autoComplete="given-name"
               required
             />
             <Field
               name="lastName"
+              maxLength={60}
               label="Last name"
               autoComplete="family-name"
               required
             />
             <Field
               name="address1"
+              maxLength={200}
               label="House number and street"
               autoComplete="address-line1"
               className="sm:col-span-2"
@@ -126,12 +170,14 @@ export default function CheckoutView() {
             />
             <Field
               name="address2"
+              maxLength={200}
               label="Area or landmark"
               autoComplete="address-line2"
               className="sm:col-span-2"
             />
             <Field
               name="city"
+              maxLength={80}
               label="City"
               autoComplete="address-level2"
               required
@@ -193,7 +239,7 @@ export default function CheckoutView() {
             >
               <span className="relative w-16 h-16 shrink-0 overflow-hidden rounded-b-xl bg-brand-100">
                 <Image
-                  src={i.product.image}
+                  src={i.product.images[0]}
                   alt=""
                   fill
                   sizes="64px"
@@ -215,12 +261,22 @@ export default function CheckoutView() {
           ))}
         </ul>
         <PromoForm />
-        <TotalsList totals={totals} />
-        <button type="submit" form="checkout-form" className="btn w-full">
-          {PAYMENTS_LIVE
-            ? `Pay ${formatINR(totals.total)}`
-            : "Continue without paying"}
-        </button>
+        <TotalsList totals={totals} promo={promo} />
+        <div>
+          <p role="alert" className="text-[#b3261e] mb-3 empty:hidden">
+            {error}
+          </p>
+          <button
+            type="submit"
+            form="checkout-form"
+            disabled={status === "saving"}
+            className="btn w-full"
+          >
+            {status === "saving"
+              ? "Saving your order..."
+              : "Continue without paying"}
+          </button>
+        </div>
       </aside>
     </div>
   );

@@ -8,7 +8,7 @@ import { PromoForm, TotalsList } from "@/components/OrderSummary";
 import { useStore } from "@/context/StoreContext";
 
 export default function CartView() {
-  const { ready, cart, totals } = useStore();
+  const { ready, cart, totals, promo } = useStore();
 
   return (
     <div className="wrap py-8 sm:py-12 min-h-96">
@@ -27,7 +27,7 @@ export default function CartView() {
             >
               <h2 className="title-md">Order summary</h2>
               <PromoForm />
-              <TotalsList totals={totals} />
+              <TotalsList totals={totals} promo={promo} />
               <Link href="/checkout" className="btn w-full">
                 Go to checkout
               </Link>

@@ -18,7 +18,10 @@ export function Breadcrumbs({
       <ol className="flex flex-wrap gap-x-2">
         {[{ href: "/", label: "Home" }, ...trail].map((c) => (
           <li key={c.href} className="flex gap-x-2">
-            <Link href={c.href} className="hover:text-brand-700 hover:underline">
+            <Link
+              href={c.href}
+              className="hover:text-brand-700 hover:underline"
+            >
               {c.label}
             </Link>
             <span aria-hidden>/</span>

@@ -1,36 +1,36 @@
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { CATEGORY_INFO } from "@/data/products";
-import { POLICIES } from "@/data/policies";
-import { SITE } from "@/data/site";
+import { phoneLink, whatsappLink } from "@/lib/contact";
+import type { Store } from "@/lib/store";
 
-const COLUMNS = [
-  {
-    title: "Shop",
-    links: [
-      { href: "/shop", label: "All bags" },
-      ...CATEGORY_INFO.map((c) => ({ href: `/shop/${c.slug}`, label: c.name })),
-    ],
-  },
-  {
-    title: "Studio",
-    links: [
-      { href: "/about", label: "About us" },
-      { href: "/contact", label: "Contact" },
-      { href: "/wishlist", label: "Wishlist" },
-    ],
-  },
-  {
-    title: "Policies",
-    links: POLICIES.map((p) => ({
-      href: `/policies/${p.slug}`,
-      label: p.title,
-    })),
-  },
-];
+export default function Footer({ store }: { store: Store }) {
+  const { settings, categories, policies } = store;
+  const columns = [
+    {
+      title: "Shop",
+      links: [
+        { href: "/shop", label: "All bags" },
+        ...categories.map((c) => ({ href: `/shop/${c.slug}`, label: c.name })),
+      ],
+    },
+    {
+      title: "Studio",
+      links: [
+        { href: "/about", label: "About us" },
+        { href: "/contact", label: "Contact" },
+        { href: "/wishlist", label: "Wishlist" },
+      ],
+    },
+    {
+      title: "Policies",
+      links: policies.map((p) => ({
+        href: `/policies/${p.slug}`,
+        label: p.title,
+      })),
+    },
+  ];
 
-export default function Footer() {
   return (
     <footer className="bg-brand-100">
       <div className="wrap pt-14 pb-8">
@@ -38,32 +38,43 @@ export default function Footer() {
           <div className="col-span-2 lg:col-span-1">
             <Image
               src="/images/logo.png"
-              alt="Hamdan Bags Studio. Your bag, your story."
+              alt={`${settings.name}. ${settings.tagline}`}
               width={800}
               height={574}
               unoptimized
               className="w-44 h-auto"
             />
-            <p className="mt-5">
-              <a href={`mailto:${SITE.email}`} className="link">
-                {SITE.email}
-              </a>
-              <br />
-              <span className="text-ink-soft">{SITE.hours}</span>
-            </p>
-            {SITE.instagram && (
-              <a
-                href={SITE.instagram}
-                target="_blank"
-                rel="noreferrer"
-                className="link inline-block mt-3"
-              >
-                Follow us on Instagram
-              </a>
-            )}
+            <address className="mt-5 not-italic text-ink-soft whitespace-pre-line">
+              {settings.address}
+            </address>
+            <p className="mt-3 text-ink-soft">{settings.hours}</p>
+            <ul className="mt-3">
+              {[
+                settings.phone && [phoneLink(settings.phone), settings.phone],
+                [`mailto:${settings.email}`, settings.email],
+                settings.phone && [whatsappLink(settings.phone), "WhatsApp"],
+                settings.instagram && [settings.instagram, "Instagram"],
+                settings.facebook && [settings.facebook, "Facebook"],
+              ]
+                .filter((l) => Array.isArray(l))
+                .map(([href, label]) => (
+                  <li key={label}>
+                    <a
+                      href={href}
+                      {...(href.startsWith("https:") && {
+                        target: "_blank",
+                        rel: "noreferrer",
+                      })}
+                      className="link inline-block py-1.5 break-all"
+                    >
+                      {label}
+                    </a>
+                  </li>
+                ))}
+            </ul>
           </div>
 
-          {COLUMNS.map((column) => (
+          {columns.map((column) => (
             <nav key={column.title} aria-label={column.title}>
               <h2 className="text-lg font-medium mb-2">{column.title}</h2>
               <ul>
@@ -83,7 +94,7 @@ export default function Footer() {
         </div>
 
         <p className="mt-12 pt-6 border-t border-brand-200 text-sm text-ink-soft">
-          © {new Date().getFullYear()} {SITE.name}. All rights reserved.
+          © {new Date().getFullYear()} {settings.name}. All rights reserved.
         </p>
       </div>
     </footer>

@@ -4,8 +4,8 @@ import React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Minus, Plus } from "lucide-react";
-import { useStore } from "@/context/StoreContext";
-import { formatINR } from "@/data/products";
+import { maxQuantity, useStore } from "@/context/StoreContext";
+import { formatINR } from "@/lib/format";
 
 export function QuantityStepper({
   quantity,
@@ -62,7 +62,7 @@ export default function CartLines({ onNavigate }: { onNavigate?: () => void }) {
         >
           <div className="relative w-24 h-24 sm:w-28 sm:h-28 shrink-0 overflow-hidden rounded-b-2xl bg-brand-100">
             <Image
-              src={product.image}
+              src={product.images[0]}
               alt=""
               fill
               sizes="112px"
@@ -87,7 +87,7 @@ export default function CartLines({ onNavigate }: { onNavigate?: () => void }) {
               <QuantityStepper
                 label={`Quantity of ${product.name}`}
                 quantity={quantity}
-                max={product.stockCount}
+                max={maxQuantity(selectedColor)}
                 onChange={(d) =>
                   updateQuantity(product.id, selectedColor.name, d)
                 }

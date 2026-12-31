@@ -6,7 +6,12 @@ type Props = React.InputHTMLAttributes<HTMLInputElement> & {
   hint?: string;
 };
 
-export default function Field({ label, hint, className = "", ...input }: Props) {
+export default function Field({
+  label,
+  hint,
+  className = "",
+  ...input
+}: Props) {
   return (
     <div className={className}>
       <label htmlFor={input.name} className="block font-medium mb-1.5">

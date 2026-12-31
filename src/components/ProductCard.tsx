@@ -4,19 +4,19 @@ import React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ShoppingBag } from "lucide-react";
-import { BagProduct } from "@/data/products";
+import type { ProductSummary } from "@/lib/types";
 import { useStore } from "@/context/StoreContext";
 import Price from "@/components/Price";
 import WishlistButton from "@/components/WishlistButton";
 
-export default function ProductCard({ product }: { product: BagProduct }) {
+export default function ProductCard({ product }: { product: ProductSummary }) {
   const { addToCart } = useStore();
 
   return (
     <article className="group relative flex flex-col max-md:last:odd:col-span-2">
       <div className="relative aspect-square bag-shape bg-brand-100">
         <Image
-          src={product.image}
+          src={product.images[0]}
           alt=""
           fill
           sizes="(max-width: 1024px) 50vw, 33vw"

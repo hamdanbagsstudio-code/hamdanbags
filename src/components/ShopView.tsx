@@ -3,32 +3,57 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import ProductGrid from "@/components/ProductGrid";
-import { BagProduct, CATEGORY_INFO } from "@/data/products";
+import { formatINR } from "@/lib/format";
+import type { ProductSummary } from "@/lib/types";
 
-const PRICE_BANDS = [
-  { id: "any", label: "Any price", min: 0, max: Infinity },
-  { id: "low", label: "Under ₹9,000", min: 0, max: 8999 },
-  { id: "mid", label: "₹9,000 to ₹12,000", min: 9000, max: 12000 },
-  { id: "high", label: "Over ₹12,000", min: 12001, max: Infinity },
-];
+/** Splits the bags on show into three price ranges, at round figures. */
+function priceBands(products: ProductSummary[]) {
+  const prices = products.map((p) => p.price).sort((a, b) => a - b);
+  const at = (share: number) =>
+    Math.round(prices[Math.floor(prices.length * share)] / 500) * 500;
+  const any = { id: "any", label: "Any price", min: 0, max: Infinity };
+  if (prices.length < 3) return [any];
+  const [low, high] = [at(1 / 3), at(2 / 3)];
+  if (low <= prices[0] || high <= low) return [any];
+  return [
+    any,
+    { id: "low", label: `Under ${formatINR(low)}`, min: 0, max: low - 1 },
+    {
+      id: "mid",
+      label: `${formatINR(low)} to ${formatINR(high)}`,
+      min: low,
+      max: high,
+    },
+    {
+      id: "high",
+      label: `Over ${formatINR(high)}`,
+      min: high + 1,
+      max: Infinity,
+    },
+  ];
+}
 
-const SORTS: Record<string, (a: BagProduct, b: BagProduct) => number> = {
-  featured: () => 0,
-  "price-asc": (a, b) => a.price - b.price,
-  "price-desc": (a, b) => b.price - a.price,
-};
+const SORTS: Record<string, (a: ProductSummary, b: ProductSummary) => number> =
+  {
+    featured: () => 0,
+    "price-asc": (a, b) => a.price - b.price,
+    "price-desc": (a, b) => b.price - a.price,
+  };
 
 export default function ShopView({
   products,
+  categories,
   activeCategory,
 }: {
-  products: BagProduct[];
+  products: ProductSummary[];
+  categories: { slug: string; name: string }[];
   activeCategory?: string;
 }) {
   const [band, setBand] = useState("any");
   const [sort, setSort] = useState("featured");
 
-  const { min, max } = PRICE_BANDS.find((b) => b.id === band)!;
+  const bands = priceBands(products);
+  const { min, max } = bands.find((b) => b.id === band) ?? bands[0];
   const visible = products
     .filter((p) => p.price >= min && p.price <= max)
     .sort(SORTS[sort]);
@@ -53,7 +78,7 @@ export default function ShopView({
         >
           All bags
         </Link>
-        {CATEGORY_INFO.map((c) => (
+        {categories.map((c) => (
           <Link
             key={c.slug}
             href={`/shop/${c.slug}`}
@@ -78,7 +103,7 @@ export default function ShopView({
               onChange={(e) => setBand(e.target.value)}
               className="field mt-1"
             >
-              {PRICE_BANDS.map((b) => (
+              {bands.map((b) => (
                 <option key={b.id} value={b.id}>
                   {b.label}
                 </option>
@@ -105,9 +130,15 @@ export default function ShopView({
         <ProductGrid products={visible} />
       ) : (
         <div className="bg-brand-50 bag-shape text-center px-6 py-16">
-          <p className="title-md">No bags match</p>
+          <p className="title-md">
+            {products.length === 0 && activeCategory
+              ? "New bags are on the way"
+              : "No bags match"}
+          </p>
           <p className="mt-2 mb-6 text-ink-soft">
-            Try a different price range, or look through the whole collection.
+            {products.length === 0 && activeCategory
+              ? "Nothing here just yet. Look through the rest of the collection."
+              : "Try a different price range, or look through the whole collection."}
           </p>
           <Link href="/shop" onClick={() => setBand("any")} className="btn">
             See all bags

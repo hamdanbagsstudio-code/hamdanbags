@@ -2,23 +2,31 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import PageHeader from "@/components/PageHeader";
 import ShopView from "@/components/ShopView";
-import { CATEGORY_INFO, getCategory, PRODUCTS } from "@/data/products";
+import { getStore, summarize } from "@/lib/store";
 
 type Props = { params: Promise<{ category: string }> };
 
-export const dynamicParams = false;
+export async function generateStaticParams() {
+  return (await getStore()).categories.map((c) => ({ category: c.slug }));
+}
 
-export function generateStaticParams() {
-  return CATEGORY_INFO.map((c) => ({ category: c.slug }));
+async function find(params: Props["params"]) {
+  const { category: slug } = await params;
+  const { categories, products } = await getStore();
+  return {
+    categories,
+    category: categories.find((c) => c.slug === slug),
+    products: products.filter((p) => p.categorySlug === slug),
+  };
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const category = getCategory((await params).category);
+  const { category } = await find(params);
   return { title: category?.name, description: category?.blurb };
 }
 
 export default async function CategoryPage({ params }: Props) {
-  const category = getCategory((await params).category);
+  const { category, categories, products } = await find(params);
   if (!category) notFound();
 
   return (
@@ -29,7 +37,8 @@ export default async function CategoryPage({ params }: Props) {
         trail={[{ href: "/shop", label: "All bags" }]}
       />
       <ShopView
-        products={PRODUCTS.filter((p) => p.category === category.name)}
+        products={products.map(summarize)}
+        categories={categories}
         activeCategory={category.slug}
       />
     </>

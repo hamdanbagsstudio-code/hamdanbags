@@ -5,12 +5,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { X } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
-import { formatINR } from "@/data/products";
-import { FREE_SHIPPING_FROM } from "@/data/site";
+import { formatINR } from "@/lib/format";
 import CartLines from "@/components/CartLines";
 
 export default function CartDrawer() {
-  const { cart, isCartOpen, closeCart, totals, totalItems } = useStore();
+  const { cart, isCartOpen, closeCart, totals, totalItems, shipping } =
+    useStore();
   const ref = useRef<HTMLDialogElement>(null);
   const pathname = usePathname();
 
@@ -23,7 +23,12 @@ export default function CartDrawer() {
 
   useEffect(() => closeCart(), [pathname, closeCart]);
 
-  const toFreeShipping = FREE_SHIPPING_FROM - totals.subtotal;
+  const shippingNote =
+    totals.shipping === 0
+      ? "Your order ships free."
+      : shipping.freeShippingFrom === null
+        ? `Shipping is ${formatINR(totals.shipping)}.`
+        : `Add ${formatINR(shipping.freeShippingFrom - totals.subtotal)} more for free shipping.`;
 
   return (
     <dialog
@@ -68,11 +73,7 @@ export default function CartDrawer() {
                 <span>Subtotal</span>
                 <span>{formatINR(totals.subtotal)}</span>
               </p>
-              <p className="text-ink-soft mb-4">
-                {toFreeShipping > 0
-                  ? `Add ${formatINR(toFreeShipping)} more for free shipping.`
-                  : "Your order ships free."}
-              </p>
+              <p className="text-ink-soft mb-4">{shippingNote}</p>
               <div className="grid grid-cols-2 gap-3">
                 <Link
                   href="/cart"
@@ -81,7 +82,11 @@ export default function CartDrawer() {
                 >
                   View bag
                 </Link>
-                <Link href="/checkout" onClick={closeCart} className="btn px-4!">
+                <Link
+                  href="/checkout"
+                  onClick={closeCart}
+                  className="btn px-4!"
+                >
                   Checkout
                 </Link>
               </div>

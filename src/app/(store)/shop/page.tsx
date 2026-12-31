@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import PageHeader from "@/components/PageHeader";
 import ShopView from "@/components/ShopView";
-import { PRODUCTS } from "@/data/products";
+import { getStore, summarize } from "@/lib/store";
 
 export const metadata: Metadata = {
   title: "All bags",
-  description: "Every bag from Hamdan Bags Studio, from clutches to weekenders.",
+  description: "Every bag in the collection, in one place.",
 };
 
 export default async function ShopPage({
@@ -14,9 +14,10 @@ export default async function ShopPage({
   searchParams: Promise<{ q?: string | string[] }>;
 }) {
   const { q } = await searchParams;
-  const query = (Array.isArray(q) ? q[0] : q)?.trim() ?? "";
+  const store = await getStore();
+  const query = ((Array.isArray(q) ? q[0] : q) ?? "").trim().slice(0, 80);
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-  const products = PRODUCTS.filter((p) => {
+  const products = store.products.filter((p) => {
     const text = [
       p.name,
       p.subtitle,
@@ -42,7 +43,11 @@ export default async function ShopPage({
         }
         trail={query ? [{ href: "/shop", label: "All bags" }] : []}
       />
-      <ShopView key={query} products={products} />
+      <ShopView
+        key={query}
+        products={products.map(summarize)}
+        categories={store.categories}
+      />
     </>
   );
 }

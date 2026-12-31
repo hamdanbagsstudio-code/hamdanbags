@@ -2,19 +2,23 @@
 
 import React from "react";
 import Field from "@/components/Field";
-import { SITE } from "@/data/site";
 
-const TOPICS = ["A bag", "My order", "A return", "Something else"];
+const TOPICS = [
+  "A bag",
+  "My order",
+  "A damaged or wrong item",
+  "Something else",
+];
 
-export default function ContactForm() {
+export default function ContactForm({ email }: { email: string }) {
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = new FormData(e.currentTarget);
     const subject = `${form.get("topic")}: message from ${form.get("name")}`;
     const order = String(form.get("order") ?? "").trim();
     const body = `${form.get("message")}${order ? `\n\nOrder number: ${order}` : ""}`;
-    window.location.href = `mailto:${SITE.email}?subject=${encodeURIComponent(
-      subject
+    window.location.href = `mailto:${email}?subject=${encodeURIComponent(
+      subject,
     )}&body=${encodeURIComponent(body)}`;
   };
 

@@ -4,37 +4,47 @@ import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useStore } from "@/context/StoreContext";
-import { BagProduct, categoryHref, formatINR } from "@/data/products";
-import { FREE_SHIPPING_FROM } from "@/data/site";
+import { maxQuantity, useStore } from "@/context/StoreContext";
+import { formatINR } from "@/lib/format";
+import type { BagProduct } from "@/lib/types";
 import { QuantityStepper } from "@/components/CartLines";
 import Price from "@/components/Price";
 import WishlistButton from "@/components/WishlistButton";
 
-const LOW_STOCK = 10;
+const LOW_STOCK = 5;
 
 export default function ProductDetail({ product }: { product: BagProduct }) {
-  const { addToCart } = useStore();
+  const { addToCart, shipping } = useStore();
   const router = useRouter();
-  const images = product.images ?? [product.image];
+  const images = product.images;
   const [photo, setPhoto] = useState(0);
-  const [color, setColor] = useState(product.colors[0]);
+  const [color, setColor] = useState(
+    product.colors.find((c) => c.stock > 0) ?? product.colors[0],
+  );
   const [quantity, setQuantity] = useState(1);
 
-  const available = product.inStock && product.stockCount > 0;
+  const available = color.stock > 0;
   const stockText = !available
-    ? "Out of stock"
-    : product.stockCount < LOW_STOCK
-      ? `Only ${product.stockCount} left`
+    ? product.inStock
+      ? "Sold out in this colour"
+      : "Out of stock"
+    : color.stock <= LOW_STOCK
+      ? `Only ${color.stock} left`
       : "In stock";
 
   const details = [
-    { title: "Size and material", body: [product.dimensions, product.material] },
+    {
+      title: "Size and material",
+      body: [product.dimensions, product.material].filter(Boolean),
+    },
     {
       title: "Shipping and returns",
-      body: [
-        `Free shipping on orders over ${formatINR(FREE_SHIPPING_FROM)}.`,
-      ],
+      body:
+        shipping.freeShippingFrom === null
+          ? []
+          : [
+              `Free shipping on orders of ${formatINR(shipping.freeShippingFrom)} or more.`,
+            ],
       links: [
         { href: "/policies/shipping", label: "Shipping policy" },
         { href: "/policies/returns", label: "Returns policy" },
@@ -84,7 +94,7 @@ export default function ProductDetail({ product }: { product: BagProduct }) {
       <div>
         <div className="flex items-start justify-between gap-4">
           <div>
-            <Link href={categoryHref(product.category)} className="link">
+            <Link href={`/shop/${product.categorySlug}`} className="link">
               {product.category}
             </Link>
             <h1 className="title-lg mt-2">{product.name}</h1>
@@ -112,7 +122,10 @@ export default function ProductDetail({ product }: { product: BagProduct }) {
                   name="colour"
                   value={c.name}
                   checked={color.name === c.name}
-                  onChange={() => setColor(c)}
+                  onChange={() => {
+                    setColor(c);
+                    setQuantity(1);
+                  }}
                   aria-label={c.name}
                   className="sr-only"
                 />
@@ -129,7 +142,7 @@ export default function ProductDetail({ product }: { product: BagProduct }) {
           <QuantityStepper
             label="Quantity"
             quantity={quantity}
-            max={product.stockCount}
+            max={maxQuantity(color)}
             onChange={(d) => setQuantity((q) => q + d)}
           />
           <p
@@ -164,37 +177,39 @@ export default function ProductDetail({ product }: { product: BagProduct }) {
         </div>
 
         <div className="mt-9 border-t border-brand-200">
-          {details.map((d, i) => (
-            <details
-              key={d.title}
-              open={i === 0}
-              className="group border-b border-brand-200"
-            >
-              <summary className="flex justify-between items-center py-4 font-display text-lg font-medium list-none [&::-webkit-details-marker]:hidden">
-                {d.title}
-                <span
-                  aria-hidden
-                  className="text-2xl leading-none text-brand-600 transition-transform group-open:rotate-45"
-                >
-                  +
-                </span>
-              </summary>
-              <div className="pb-5 space-y-1 text-ink-soft">
-                {d.body.map((line) => (
-                  <p key={line}>{line}</p>
-                ))}
-                {d.links && (
-                  <p className="flex gap-5 pt-2">
-                    {d.links.map((l) => (
-                      <Link key={l.href} href={l.href} className="link">
-                        {l.label}
-                      </Link>
-                    ))}
-                  </p>
-                )}
-              </div>
-            </details>
-          ))}
+          {details
+            .filter((d) => d.body.length > 0 || d.links)
+            .map((d, i) => (
+              <details
+                key={d.title}
+                open={i === 0}
+                className="group border-b border-brand-200"
+              >
+                <summary className="flex justify-between items-center py-4 font-display text-lg font-medium list-none [&::-webkit-details-marker]:hidden">
+                  {d.title}
+                  <span
+                    aria-hidden
+                    className="text-2xl leading-none text-brand-600 transition-transform group-open:rotate-45"
+                  >
+                    +
+                  </span>
+                </summary>
+                <div className="pb-5 space-y-1 text-ink-soft">
+                  {d.body.map((line) => (
+                    <p key={line}>{line}</p>
+                  ))}
+                  {d.links && (
+                    <p className="flex gap-5 pt-2">
+                      {d.links.map((l) => (
+                        <Link key={l.href} href={l.href} className="link">
+                          {l.label}
+                        </Link>
+                      ))}
+                    </p>
+                  )}
+                </div>
+              </details>
+            ))}
         </div>
       </div>
     </div>
